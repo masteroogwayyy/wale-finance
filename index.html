@@ -266,6 +266,11 @@ select option, select optgroup { background: var(--s2); }
 .bar-fill.neutral { background: var(--accent); }
 .bar-fill.warn    { background: var(--amber); }
 .bar-fill.over    { background: var(--red); }
+.bar-fill.hit     { background: var(--green); }
+.cat-amounts.hit  { color: var(--green); }
+.tier-label { font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--muted); margin-top:5px; }
+.tier-label.hit { color: var(--green); }
+.unlimited-tag.earn { color: var(--green); border-color: rgba(74,222,128,0.3); }
 .overage-label { font-size:11px; font-family:'JetBrains Mono',monospace; color:var(--red); margin-top:5px; display:flex; align-items:center; gap:4px; }
 .overage-label::before { content:"↑"; }
 .unlimited-row { display:flex; justify-content:space-between; align-items:center; }
@@ -624,6 +629,7 @@ select option, select optgroup { background: var(--s2); }
             <option value="ULC">UOB Lady's Solitaire (ULC)</option>
             <option value="PPV">UOB Preferred Platinum (PPV)</option>
             <option value="UVS">UOB Visa Signature (UVS)</option>
+            <option value="MWM">Maybank World MC (MWM)</option>
           </optgroup>
           <optgroup label="LE's CC">
             <option value="LE_ULC">UOB Lady's Card (LE ULC)</option>
@@ -906,6 +912,7 @@ const CARDS = {
   ULC:    { name:"UOB Lady's Solitaire",     code:"ULC",    group:"my",   resetDay:30, cats:{ Dining:750, Beauty:750 } },
   PPV:    { name:"UOB Preferred Platinum",   code:"PPV",    group:"my",   resetDay:30, cats:{ Paywave:600, Online:600 } },
   UVS:    { name:"UOB Visa Signature",       code:"UVS",    group:"my",   resetDay:30, cats:{ Paywave:1200, FCY:1200 } },
+  MWM:    { name:"Maybank World MC",         code:"MWM",    group:"my",   resetDay:22, cats:{ FCY:{ tiers:[{min:800,mpd:2.8},{min:4000,mpd:3.2}] }, Petrol:{ mpd:4 } } },
   LE_ULC: { name:"UOB Lady's Card",          code:"LE ULC", group:"le",   resetDay:30, cats:{ Beauty:1000 } },
   LE_PPV: { name:"UOB Preferred Platinum",   code:"LE PPV", group:"le",   resetDay:30, cats:{ Paywave:600, Online:600 } },
   LE_UPM: { name:"UOB PriviMiles",           code:"LE UPM", group:"le",   resetDay:30, cats:{ GenSpend:null } },
@@ -1313,7 +1320,17 @@ function renderCards() {
     let catsHTML='';
     Object.entries(card.cats).forEach(([cat,limit])=>{
       const spent=cs[cat]||0;
-      if(limit===null) {
+      if(limit && typeof limit==='object' && limit.tiers) {
+        /* Minimum-spend tiers: progress toward the next earn-rate unlock (more spend = better) */
+        const tiers=limit.tiers; const reached=tiers.filter(t=>spent>=t.min).pop(); const next=tiers.find(t=>spent<t.min);
+        const target=next?next.min:tiers[tiers.length-1].min;
+        const barW=Math.min(target>0?(spent/target)*100:0,100).toFixed(1);
+        const hitCls=reached?'hit':'neutral';
+        const status=next?`S$${(next.min-spent).toFixed(2)} more to unlock ${next.mpd} mpd${reached?` (now ${reached.mpd} mpd)`:''}`:`Top tier hit: ${reached.mpd} mpd`;
+        catsHTML+=`<div class="cat-block"><div class="cat-meta"><span class="cat-name">${cat}</span><span class="cat-amounts ${reached?'hit':'ok'}">S$${spent.toFixed(2)} / S$${target.toLocaleString()}</span></div><div class="bar-track"><div class="bar-fill ${hitCls}" style="width:${barW}%"></div></div><div class="tier-label ${reached?'hit':''}">${status}</div></div>`;
+      } else if(limit && typeof limit==='object') {
+        catsHTML+=`<div class="cat-block"><div class="unlimited-row"><span class="cat-name">${cat}</span><span class="unlimited-tag earn">${limit.mpd} mpd · no limit</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:11px;color:var(--muted);">Total spent</span><span class="unlimited-total">S$${spent.toFixed(2)}</span></div></div>`;
+      } else if(limit===null) {
         catsHTML+=`<div class="cat-block"><div class="unlimited-row"><span class="cat-name">${cat}</span><span class="unlimited-tag">no limit</span></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:11px;color:var(--muted);">Total spent</span><span class="unlimited-total">S$${spent.toFixed(2)}</span></div></div>`;
       } else {
         const pct=limit>0?(spent/limit)*100:0; const overage=spent>limit?spent-limit:0;
@@ -1369,7 +1386,7 @@ function addEntry() {
   S.entries.push({id:Date.now(),date,cardId,category:cat,amount,description:desc});
   saveState(); renderAll();
   const card=CARDS[cardId]; const limit=card.cats[cat];
-  if(limit!==null){const total=S.entries.filter(e=>e.cardId===cardId&&e.category===cat).reduce((s,e)=>s+e.amount,0);if(total>limit)showToast(`⚠ ${card.code} ${cat} over limit by S$${(total-limit).toFixed(2)}`,'warning',5000);}
+  if(typeof limit==='number'){const total=S.entries.filter(e=>e.cardId===cardId&&e.category===cat).reduce((s,e)=>s+e.amount,0);if(total>limit)showToast(`⚠ ${card.code} ${cat} over limit by S$${(total-limit).toFixed(2)}`,'warning',5000);}
   document.getElementById('fAmt').value=''; document.getElementById('fDesc').value='';
   showToast('Entry added ✓','success');
 }
