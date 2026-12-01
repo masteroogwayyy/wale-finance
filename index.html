@@ -1576,17 +1576,18 @@ function renderAll(){renderCards();renderEntries();renderArchive();}
 ═══════════════════════════════════════════════════════ */
 
 // ── SKILL_UPDATE_BEGIN ──────────────────────────────────────────
-// Skill: monthly-cc-update | Last updated: 2026-11-05
-const MT_DATA_VERSION = 'v3_2026-11-05';
+// Skill: monthly-cc-update | Last updated: 2026-12-01
+const MT_DATA_VERSION = 'v3_2026-12-01';
 const MT_DEFAULT_BALANCES = {
-  citi_rewards_wa:    203029,
-  citi_pm_wa:         163771,
-  dbs_wa:                1984,
-  hsbc_wa:            258688,
-  uob_wa:             163217,
-  uob_wle:              1590,
-  kf_wa:             121921,
-  kf_wle:             120000
+  citi_rewards_wa:    209435,
+  citi_pm_wa:         169035,
+  dbs_wa:               3961,
+  hsbc_wa:            282978,
+  uob_wa:                995,
+  uob_wle:              2674,
+  maybank_wa:           5465,
+  kf_wa:             343669,
+  kf_wle:              34233
 };
 // ── SKILL_UPDATE_END ────────────────────────────────────────────
 
@@ -1597,6 +1598,7 @@ const PROGRAMS = [
   { id:'hsbc_wa',           name:'HSBC Visa Revolution',owner:'WA', bank:'HSBC',      unit:'HSBC Pts',  color:'#fbbf24', kfRate:0.3333,  rateNote:'3 HSBC Pts → 1 KF Mile',   expiryNote:'No expiry (card active)',   key:'HSBC Visa Revolution (WA)' },
   { id:'uob_wa',            name:'UOB (PPV + Solitaire)',owner:'WA',bank:'UOB',       unit:'UNI$',      color:'#60a5fa', kfRate:2.0,  rateNote:'1 UNI$ → 2 KF Miles',        expiryNote:'2 years from earn date',    key:'UOB (WA)' },
   { id:'uob_wle',           name:'UOB (LE)',        owner:'WLE',bank:'UOB',       unit:'UNI$',      color:'#e879f9', kfRate:2.0,  rateNote:'1 UNI$ → 2 KF Miles',        expiryNote:'2 years from earn date',    key:'UOB (WLE)' },
+  { id:'maybank_wa',        name:'Maybank World MC',   owner:'WA',  bank:'Maybank',   unit:'TREATS Pts', color:'#facc15', kfRate:0.4,  rateNote:'2.5 TREATS Pts → 1 KF Mile', expiryNote:'No expiry (Rewards Infinite)', key:'Maybank World MC (WA)' },
   { id:'kf_wa',             name:'KrisFlyer',           owner:'WA', bank:'KrisFlyer', unit:'KF Miles',  color:'#4ade80', kfRate:1.0,  rateNote:'Native KrisFlyer Miles',      expiryNote:'3 years from credit date',  key:'KrisFlyer (WA)' },
   { id:'kf_wle',            name:'KrisFlyer',           owner:'WLE',bank:'KrisFlyer', unit:'KF Miles',  color:'#f0abfc', kfRate:1.0,  rateNote:'Native KrisFlyer Miles',      expiryNote:'3 years from credit date',  key:'KrisFlyer (WLE)' },
 ];
